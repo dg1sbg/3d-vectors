@@ -8,6 +8,12 @@
   :bug-tracker "https://shinmera.com/project/3d-vectors/issues"
   :source-control (:git "https://shinmera.com/project/3d-vectors.git")
   :serial T
+  ;; a reader that keeps case, such as Allegro's mlisp, would miss the standard symbols this source names in upper case
+  :around-compile (lambda (compile)
+                    (let ((*readtable* (copy-readtable *readtable*)))
+                      (when (eq :preserve (readtable-case *readtable*))
+                        (setf (readtable-case *readtable*) :downcase))
+                      (funcall compile)))
   :components ((:file "package")
                (:file "toolkit")
                ;;(:file "ssa")
